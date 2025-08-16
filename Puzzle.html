@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guess the Logo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+        :root {
+            --primary-color: #402900;
+            --secondary-color: #d1d5db;
+            --background-color: #10b1da;
+            --card-background: #ffffff;
+            --text-color: #1f2937;
+            --correct-color: #10b981;
+            --incorrect-color: #fa3e19;
+            --timer-color: #05bd45;
+        }
+
+        body {
+    font-family: 'Poppins', sans-serif;
+    /* Replaced gradient with a background image */
+    background: url('bg.png') no-repeat center center;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+
+        .game-container {
+            width: 100%;
+            max-width: 500px;
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            text-align: center;
+            transform: scale(1);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .game-container.game-over {
+            transform: scale(1.05);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .score-info {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #6b7280;
+        }
+
+        .timer-container {
+            width: 100%;
+            height: 10px;
+            background-color: #e5e7eb;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .timer-bar {
+            height: 100%;
+            background-color: var(--timer-color);
+            width: 100%;
+            transition: width 1s linear, background-color 0.5s ease;
+        }
+
+        .logo-image-container {
+            width: 100%;
+            height: 200px;
+            background-color: var(--secondary-color);
+            border-radius: 15px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-image {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+        
+        .options-container {
+            display: grid;
+            gap: 15px;
+            grid-template-columns: 1fr;
+        }
+
+        .option-button {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background-color: var(--secondary-color);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .option-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .option-button:active {
+            transform: translateY(0);
+        }
+
+        .option-button.correct {
+            background-color: var(--correct-color);
+            color: white;
+            box-shadow: 0 4px 6px rgba(16, 185, 129, 0.4);
+        }
+
+        .option-button.incorrect {
+            background-color: var(--incorrect-color);
+            color: white;
+            box-shadow: 0 4px 6px rgba(239, 68, 68, 0.4);
+        }
+        
+        #feedback-message {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 20px;
+            min-height: 30px;
+        }
+
+        .play-again-button {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 20px;
+            display: none;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.4);
+        }
+
+        .play-again-button:hover {
+            background-color: #2563eb;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 10px rgba(59, 130, 246, 0.5);
+        }
+
+        .final-score {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-top: 20px;
+            color: var(--primary-color);
+        }
+
+        /* Responsive adjustments */
+        @media (min-width: 600px) {
+            .options-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Guess the Logo</h1>
+        <p>By Zara</p>
+        <p class="score-info">
+            Question <span id="current-question">1</span> of 20 | Score: <span id="score">0</span>
+        </p>
+        <div class="timer-container">
+            <div id="timer-bar" class="timer-bar"></div>
+        </div>
+        <div class="logo-image-container">
+            <img id="logo-image" class="logo-image" src="" alt="Logo">
+        </div>
+        <div id="options-container" class="options-container">
+            <!-- Option buttons will be injected here -->
+        </div>
+        <p id="feedback-message"></p>
+        <button id="play-again-button" class="play-again-button">
+            Play Again <i class="fas fa-redo-alt"></i>
+        </button>
+    </div>
+
+    <script>
+        // Array of logo data. Each object contains the logo image URL, the correct answer, and three incorrect options.
+        const logos = [
+            { image: 'google.png', correct: 'Google', options: ['Google', 'Gooogle', 'Alphabet', 'Microsoft'] },
+            { image: 'apple.png', correct: 'Apple', options: ['Apple', 'Pear', 'Samsung', 'Amazon'] },
+            { image: 'nike.png', correct: 'Nike', options: ['Nike', 'Adidas', 'Puma', 'Reebok'] },
+            { image: 'cc.png', correct: 'Coca-Cola', options: ['Coca-Cola', 'Pepsi', 'Dr. Pepper', 'Sprite'] },
+            { image: 'sb.jpg', correct: 'Starbucks', options: ['Starbucks', 'Dunkin\' Donuts', 'Costa Coffee', 'Tim Hortons'] },
+            { image: 'mac.png', correct: 'McDonald\'s', options: ['McDonald\'s', 'Burger King', 'KFC', 'Wendy\'s'] },
+            { image: 'fb.png', correct: 'Facebook', options: ['Facebook', 'Twitter', 'Instagram', 'LinkedIn'] },
+            { image: 'addidas.png', correct: 'Adidas', options: ['Adidas', 'Nike', 'Puma', 'Reebok'] },
+            { image: 'amazon.png', correct: 'Amazon', options: ['Amazon', 'eBay', 'Alibaba', 'Walmart'] },
+            { image: 'microsoft.png', correct: 'Microsoft', options: ['Microsoft', 'Apple', 'Dell', 'HP'] },
+            { image: 'netflix.png', correct: 'Netflix', options: ['Netflix', 'Hulu', 'Disney+', 'HBO'] },
+            { image: 'ford.png', correct: 'Ford', options: ['Ford', 'Chevrolet', 'Toyota', 'Nissan'] },
+            { "image": "bitcoin.png", "correct": "Bitcoin", "options": ["Bitcoin", "Ethereum", "Litecoin", "Dogecoin"] },
+             { "image": "eth.png", "correct": "Ethereum", "options": ["Ethereum", "Cardano", "Polkadot", "Solana"] },
+  { "image": "binance.png", "correct": "Binance", "options": ["Binance", "Coinbase", "Kraken", "Gemini"] },
+  { "image": "doge.jfif", "correct": "Dogecoin", "options": ["Dogecoin", "Shiba Inu", "Litecoin", "XRP"] },
+  { "image": "cb.png", "correct": "Coinbase", "options": ["Coinbase", "Binance", "KuCoin", "FTX"] },
+  { "image": "sol.png", "correct": "Solana", "options": ["Solana", "Chainlink", "Polygon", "Ethereum"] },
+  { "image": "xrp.png", "correct": "XRP", "options": ["XRP", "Stellar", "Litecoin", "Cardano"] },
+  { "image": "kk.png", "correct": "Kraken", "options": ["Kraken", "Gemini", "Bitfinex", "eToro"] },
+  { "image": "lc.jpg", "correct": "Litecoin", "options": ["Litecoin", "Bitcoin Cash", "Dogecoin", "XRP"] },
+  { "image": "tet.png", "correct": "Tether", "options": ["Tether", "USD Coin", "Dai", "Binance USD"] }
+           /* { image: 'https://placehold.co/300x150/ffffff/333333?text=Lego', correct: 'Lego', options: ['Lego', 'Mega Bloks', 'Play-Doh', 'Hasbro'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=HP', correct: 'HP', options: ['HP', 'Dell', 'Lenovo', 'Acer'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Dell', correct: 'Dell', options: ['Dell', 'HP', 'Lenovo', 'Acer'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Oracle', correct: 'Oracle', options: ['Oracle', 'SAP', 'IBM', 'Microsoft'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=KFC', correct: 'KFC', options: ['KFC', 'McDonald\'s', 'Burger King', 'Chick-fil-A'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Puma', correct: 'Puma', options: ['Puma', 'Adidas', 'Nike', 'Reebok'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Reebok', correct: 'Reebok', options: ['Reebok', 'Nike', 'Adidas', 'Puma'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Subway', correct: 'Subway', options: ['Subway', 'Quiznos', 'Firehouse Subs', 'Jersey Mike\'s'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Verizon', correct: 'Verizon', options: ['Verizon', 'AT&T', 'T-Mobile', 'Sprint'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=T-Mobile', correct: 'T-Mobile', options: ['T-Mobile', 'AT&T', 'Verizon', 'Sprint'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Mastercard', correct: 'Mastercard', options: ['Mastercard', 'Visa', 'American Express', 'Discover'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Visa', correct: 'Visa', options: ['Visa', 'Mastercard', 'American Express', 'Discover'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Nintendo', correct: 'Nintendo', options: ['Nintendo', 'Sony', 'Microsoft', 'Sega'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=PlayStation', correct: 'PlayStation', options: ['PlayStation', 'Xbox', 'Nintendo', 'Sega'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Xbox', correct: 'Xbox', options: ['Xbox', 'PlayStation', 'Nintendo', 'Sega'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Twitter', correct: 'Twitter', options: ['Twitter', 'Facebook', 'Instagram', 'LinkedIn'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=WhatsApp', correct: 'WhatsApp', options: ['WhatsApp', 'Facebook Messenger', 'Telegram', 'Signal'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Instagram', correct: 'Instagram', options: ['Instagram', 'Snapchat', 'Pinterest', 'Facebook'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Youtube', correct: 'Youtube', options: ['Youtube', 'Vimeo', 'Dailymotion', 'Twitch'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Twitch', correct: 'Twitch', options: ['Twitch', 'Youtube', 'Dailymotion', 'Vimeo'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=PayPal', correct: 'PayPal', options: ['PayPal', 'Stripe', 'Square', 'Venmo'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Uber', correct: 'Uber', options: ['Uber', 'Lyft', 'Grab', 'Ola'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Lyft', correct: 'Lyft', options: ['Lyft', 'Uber', 'Grab', 'Ola'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Pinterest', correct: 'Pinterest', options: ['Pinterest', 'Instagram', 'Flickr', 'Tumblr'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Snapchat', correct: 'Snapchat', options: ['Snapchat', 'Instagram', 'TikTok', 'WhatsApp'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Reddit', correct: 'Reddit', options: ['Reddit', 'Quora', 'Stack Overflow', 'Medium'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Twilio', correct: 'Twilio', options: ['Twilio', 'Vonage', 'SendGrid', 'Nexmo'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=GitHub', correct: 'GitHub', options: ['GitHub', 'GitLab', 'Bitbucket', 'SourceForge'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=GitLab', correct: 'GitLab', options: ['GitLab', 'GitHub', 'Bitbucket', 'SourceForge'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Bitbucket', correct: 'Bitbucket', options: ['Bitbucket', 'GitHub', 'GitLab', 'SourceForge'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Stripe', correct: 'Stripe', options: ['Stripe', 'PayPal', 'Square', 'Venmo'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Square', correct: 'Square', options: ['Square', 'Stripe', 'PayPal', 'Venmo'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Spotify', correct: 'Spotify', options: ['Spotify', 'Apple Music', 'Pandora', 'Tidal'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Tidal', correct: 'Tidal', options: ['Tidal', 'Spotify', 'Apple Music', 'Pandora'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Pandora', correct: 'Pandora', options: ['Pandora', 'Spotify', 'Apple Music', 'Tidal'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Apple+Music', correct: 'Apple Music', options: ['Apple Music', 'Spotify', 'Pandora', 'Tidal'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Soundcloud', correct: 'Soundcloud', options: ['Soundcloud', 'Spotify', 'Bandcamp', 'Mixcloud'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Adobe', correct: 'Adobe', options: ['Adobe', 'Corel', 'Autodesk', 'Affinity'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Photoshop', correct: 'Photoshop', options: ['Photoshop', 'GIMP', 'Sketch', 'Figma'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Illustrator', correct: 'Illustrator', options: ['Illustrator', 'Inkscape', 'CorelDRAW', 'Affinity Designer'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Skype', correct: 'Skype', options: ['Skype', 'Zoom', 'Google Meet', 'Microsoft Teams'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Zoom', correct: 'Zoom', options: ['Zoom', 'Skype', 'Google Meet', 'Microsoft Teams'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Slack', correct: 'Slack', options: ['Slack', 'Microsoft Teams', 'Discord', 'Google Chat'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Discord', correct: 'Discord', options: ['Discord', 'Slack', 'Microsoft Teams', 'Google Chat'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Salesforce', correct: 'Salesforce', options: ['Salesforce', 'HubSpot', 'Zendesk', 'SAP'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=HubSpot', correct: 'HubSpot', options: ['HubSpot', 'Salesforce', 'Zendesk', 'SAP'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Zendesk', correct: 'Zendesk', options: ['Zendesk', 'Salesforce', 'HubSpot', 'SAP'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Shopify', correct: 'Shopify', options: ['Shopify', 'Magento', 'BigCommerce', 'Wix'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Magento', correct: 'Magento', options: ['Magento', 'Shopify', 'BigCommerce', 'Wix'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=BigCommerce', correct: 'BigCommerce', options: ['BigCommerce', 'Shopify', 'Magento', 'Wix'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Wix', correct: 'Wix', options: ['Wix', 'Shopify', 'Squarespace', 'Weebly'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Squarespace', correct: 'Squarespace', options: ['Squarespace', 'Wix', 'Weebly', 'Shopify'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=GoDaddy', correct: 'GoDaddy', options: ['GoDaddy', 'Bluehost', 'HostGator', 'Namecheap'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Bluehost', correct: 'Bluehost', options: ['Bluehost', 'GoDaddy', 'HostGator', 'Namecheap'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=HostGator', correct: 'HostGator', options: ['HostGator', 'GoDaddy', 'Bluehost', 'Namecheap'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Namecheap', correct: 'Namecheap', options: ['Namecheap', 'GoDaddy', 'Bluehost', 'HostGator'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Adobe+After+Effects', correct: 'Adobe After Effects', options: ['Adobe After Effects', 'Premiere Pro', 'DaVinci Resolve', 'Final Cut Pro'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Adobe+Premiere+Pro', correct: 'Adobe Premiere Pro', options: ['Adobe Premiere Pro', 'After Effects', 'DaVinci Resolve', 'Final Cut Pro'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=DaVinci+Resolve', correct: 'DaVinci Resolve', options: ['DaVinci Resolve', 'Adobe Premiere Pro', 'Final Cut Pro', 'After Effects'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Final+Cut+Pro', correct: 'Final Cut Pro', options: ['Final Cut Pro', 'Adobe Premiere Pro', 'DaVinci Resolve', 'After Effects'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Figma', correct: 'Figma', options: ['Figma', 'Sketch', 'Adobe XD', 'InVision'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Sketch', correct: 'Sketch', options: ['Sketch', 'Figma', 'Adobe XD', 'InVision'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Adobe+XD', correct: 'Adobe XD', options: ['Adobe XD', 'Figma', 'Sketch', 'InVision'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=InVision', correct: 'InVision', options: ['InVision', 'Figma', 'Sketch', 'Adobe XD'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Trello', correct: 'Trello', options: ['Trello', 'Asana', 'Jira', 'Monday.com'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Asana', correct: 'Asana', options: ['Asana', 'Trello', 'Jira', 'Monday.com'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Jira', correct: 'Jira', options: ['Jira', 'Trello', 'Asana', 'Monday.com'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Monday.com', correct: 'Monday.com', options: ['Monday.com', 'Trello', 'Asana', 'Jira'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Dropbox', correct: 'Dropbox', options: ['Dropbox', 'Google Drive', 'OneDrive', 'Box'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Google+Drive', correct: 'Google Drive', options: ['Google Drive', 'Dropbox', 'OneDrive', 'Box'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=OneDrive', correct: 'OneDrive', options: ['OneDrive', 'Dropbox', 'Google Drive', 'Box'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Box', correct: 'Box', options: ['Box', 'Dropbox', 'Google Drive', 'OneDrive'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Slack', correct: 'Slack', options: ['Slack', 'Microsoft Teams', 'Discord', 'Google Chat'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Microsoft+Teams', correct: 'Microsoft Teams', options: ['Microsoft Teams', 'Slack', 'Discord', 'Google Chat'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Discord', correct: 'Discord', options: ['Discord', 'Slack', 'Microsoft Teams', 'Google Chat'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Google+Chat', correct: 'Google Chat', options: ['Google Chat', 'Slack', 'Microsoft Teams', 'Discord'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Docker', correct: 'Docker', options: ['Docker', 'Kubernetes', 'AWS', 'Google Cloud'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Kubernetes', correct: 'Kubernetes', options: ['Kubernetes', 'Docker', 'AWS', 'Google Cloud'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=AWS', correct: 'AWS', options: ['AWS', 'Google Cloud', 'Azure', 'DigitalOcean'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Google+Cloud', correct: 'Google Cloud', options: ['Google Cloud', 'AWS', 'Azure', 'DigitalOcean'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Azure', correct: 'Azure', options: ['Azure', 'AWS', 'Google Cloud', 'DigitalOcean'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=DigitalOcean', correct: 'DigitalOcean', options: ['DigitalOcean', 'AWS', 'Google Cloud', 'Azure'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Adobe+Acrobat', correct: 'Adobe Acrobat', options: ['Adobe Acrobat', 'Foxit Reader', 'PDF-XChange', 'Nitro Pro'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Firefox', correct: 'Firefox', options: ['Firefox', 'Chrome', 'Safari', 'Edge'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Chrome', correct: 'Chrome', options: ['Chrome', 'Firefox', 'Safari', 'Edge'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Safari', correct: 'Safari', options: ['Safari', 'Chrome', 'Firefox', 'Edge'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Edge', correct: 'Edge', options: ['Edge', 'Chrome', 'Firefox', 'Safari'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Opera', correct: 'Opera', options: ['Opera', 'Chrome', 'Firefox', 'Safari'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Brave', correct: 'Brave', options: ['Brave', 'Chrome', 'Firefox', 'Safari'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Vivaldi', correct: 'Vivaldi', options: ['Vivaldi', 'Chrome', 'Firefox', 'Safari'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=DuckDuckGo', correct: 'DuckDuckGo', options: ['DuckDuckGo', 'Google', 'Bing', 'Yahoo'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Bing', correct: 'Bing', options: ['Bing', 'Google', 'Yahoo', 'DuckDuckGo'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Yahoo', correct: 'Yahoo', options: ['Yahoo', 'Google', 'Bing', 'DuckDuckGo'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=LinkedIn', correct: 'LinkedIn', options: ['LinkedIn', 'Facebook', 'Twitter', 'Xing'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Xing', correct: 'Xing', options: ['Xing', 'LinkedIn', 'Facebook', 'Twitter'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Pinterest', correct: 'Pinterest', options: ['Pinterest', 'Instagram', 'Flickr', 'Tumblr'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Flickr', correct: 'Flickr', options: ['Flickr', 'Pinterest', 'Instagram', 'Tumblr'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Tumblr', correct: 'Tumblr', options: ['Tumblr', 'Flickr', 'Pinterest', 'Instagram'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=WhatsApp', correct: 'WhatsApp', options: ['WhatsApp', 'Telegram', 'Signal', 'WeChat'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Telegram', correct: 'Telegram', options: ['Telegram', 'WhatsApp', 'Signal', 'WeChat'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Signal', correct: 'Signal', options: ['Signal', 'WhatsApp', 'Telegram', 'WeChat'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=WeChat', correct: 'WeChat', options: ['WeChat', 'WhatsApp', 'Telegram', 'Signal'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Line', correct: 'Line', options: ['Line', 'WhatsApp', 'Telegram', 'WeChat'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Skype', correct: 'Skype', options: ['Skype', 'Zoom', 'Google Meet', 'Microsoft Teams'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Zoom', correct: 'Zoom', options: ['Zoom', 'Skype', 'Google Meet', 'Microsoft Teams'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Google+Meet', correct: 'Google Meet', options: ['Google Meet', 'Skype', 'Zoom', 'Microsoft Teams'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Microsoft+Teams', correct: 'Microsoft Teams', options: ['Microsoft Teams', 'Skype', 'Zoom', 'Google Meet'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Outlook', correct: 'Outlook', options: ['Outlook', 'Gmail', 'Yahoo Mail', 'ProtonMail'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Gmail', correct: 'Gmail', options: ['Gmail', 'Outlook', 'Yahoo Mail', 'ProtonMail'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=Yahoo+Mail', correct: 'Yahoo Mail', options: ['Yahoo Mail', 'Outlook', 'Gmail', 'ProtonMail'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=ProtonMail', correct: 'ProtonMail', options: ['ProtonMail', 'Outlook', 'Gmail', 'Yahoo Mail'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=ProtonMail', correct: 'ProtonMail', options: ['ProtonMail', 'Outlook', 'Gmail', 'Yahoo Mail'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=ProtonMail', correct: 'ProtonMail', options: ['ProtonMail', 'Outlook', 'Gmail', 'Yahoo Mail'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=ProtonMail', correct: 'ProtonMail', options: ['ProtonMail', 'Outlook', 'Gmail', 'Yahoo Mail'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=ProtonMail', correct: 'ProtonMail', options: ['ProtonMail', 'Outlook', 'Gmail', 'Yahoo Mail'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=ProtonMail', correct: 'ProtonMail', options: ['ProtonMail', 'Outlook', 'Gmail', 'Yahoo Mail'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=ProtonMail', correct: 'ProtonMail', options: ['ProtonMail', 'Outlook', 'Gmail', 'Yahoo Mail'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=ProtonMail', correct: 'ProtonMail', options: ['ProtonMail', 'Outlook', 'Gmail', 'Yahoo Mail'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=ProtonMail', correct: 'ProtonMail', options: ['ProtonMail', 'Outlook', 'Gmail', 'Yahoo Mail'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=ProtonMail', correct: 'ProtonMail', options: ['ProtonMail', 'Outlook', 'Gmail', 'Yahoo Mail'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=ProtonMail', correct: 'ProtonMail', options: ['ProtonMail', 'Outlook', 'Gmail', 'Yahoo Mail'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=ProtonMail', correct: 'ProtonMail', options: ['ProtonMail', 'Outlook', 'Gmail', 'Yahoo Mail'] },
+            { image: 'https://placehold.co/300x150/ffffff/333333?text=ProtonMail', correct: 'ProtonMail', options: ['ProtonMail', 'Outlook', 'Gmail', 'Yahoo Mail'] } */
+        ];
+
+        // Global variables for game state
+        let shuffledLogos = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timerInterval;
+        const TIME_LIMIT = 10;
+        const totalQuestions = 20;
+
+        const logoImage = document.getElementById('logo-image');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const playAgainButton = document.getElementById('play-again-button');
+        const scoreDisplay = document.getElementById('score');
+        const questionDisplay = document.getElementById('current-question');
+        const gameContainer = document.querySelector('.game-container');
+        const timerBar = document.getElementById('timer-bar');
+        
+        // Helper function to shuffle an array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+        
+        // Starts or restarts the game
+        function startGame() {
+            // Reset game state
+            currentQuestionIndex = 0;
+            score = 0;
+            shuffledLogos = [...logos]; // Create a copy of the logos array
+            shuffleArray(shuffledLogos); // Shuffle the questions
+            
+            // Reset UI
+            gameContainer.classList.remove('game-over');
+            playAgainButton.style.display = 'none';
+            feedbackMessage.textContent = '';
+            scoreDisplay.textContent = score;
+            
+            showQuestion();
+        }
+
+        // Displays the current question
+        function showQuestion() {
+            // Clear any previous timers
+            clearInterval(timerInterval);
+            
+            if (currentQuestionIndex >= totalQuestions) {
+                endGame();
+                return;
+            }
+            
+            const currentLogo = shuffledLogos[currentQuestionIndex];
+            logoImage.src = currentLogo.image;
+            logoImage.alt = currentLogo.correct + ' logo';
+
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+            
+            // Create a shuffled copy of the options for the current question
+            const shuffledOptions = [...currentLogo.options];
+            shuffleArray(shuffledOptions);
+
+            // Create and append new option buttons
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-button');
+                button.addEventListener('click', () => checkAnswer(option, currentLogo.correct, button));
+                optionsContainer.appendChild(button);
+            });
+            
+            // Update question count
+            questionDisplay.textContent = currentQuestionIndex + 1;
+            
+            // Start the new timer
+            startTimer();
+        }
+        
+        // Starts the 10-second timer
+        function startTimer() {
+            let timeLeft = TIME_LIMIT;
+            timerBar.style.width = '100%';
+            timerBar.style.backgroundColor = 'var(--timer-color)';
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const percentage = (timeLeft / TIME_LIMIT) * 100;
+                timerBar.style.width = percentage + '%';
+
+                // Change color as timer gets low
+                if (timeLeft <= 3) {
+                    timerBar.style.backgroundColor = 'var(--incorrect-color)';
+                } else if (timeLeft <= 5) {
+                    timerBar.style.backgroundColor = '#f59e0b';
+                } else {
+                    timerBar.style.backgroundColor = 'var(--primary-color)';
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+        
+        // Handles what happens when the timer runs out
+        function handleTimeout() {
+            // Disable all buttons and show feedback
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+            });
+            feedbackMessage.textContent = 'Time\'s up! The correct answer was ' + shuffledLogos[currentQuestionIndex].correct + '.';
+            
+            // Move to the next question after a delay
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < totalQuestions) {
+                    feedbackMessage.textContent = '';
+                    showQuestion();
+                } else {
+                    endGame();
+                }
+            }, 2000);
+        }
+
+        // Checks if the selected answer is correct
+        function checkAnswer(selectedOption, correctAnswer, clickedButton) {
+            // Stop the timer immediately
+            clearInterval(timerInterval);
+
+            // Disable all buttons to prevent multiple clicks
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+            });
+            
+            if (selectedOption === correctAnswer) {
+                score++;
+                scoreDisplay.textContent = score;
+                clickedButton.classList.add('correct');
+                feedbackMessage.textContent = 'Correct!';
+            } else {
+                clickedButton.classList.add('incorrect');
+                feedbackMessage.textContent = 'Incorrect! The correct answer was ' + correctAnswer + '.';
+                // Highlight the correct answer
+                Array.from(optionsContainer.children).forEach(button => {
+                    if (button.textContent === correctAnswer) {
+                        button.classList.add('correct');
+                    }
+                });
+            }
+
+            // Move to the next question after a delay
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < totalQuestions) {
+                    feedbackMessage.textContent = '';
+                    showQuestion();
+                } else {
+                    endGame();
+                }
+            }, 2000);
+        }
+
+        // Ends the game and displays the final score
+        function endGame() {
+            clearInterval(timerInterval); // Stop any remaining timer
+            gameContainer.classList.add('game-over');
+            logoImage.src = 'https://placehold.co/300x150/ffffff/333333?text=Game+Over';
+            optionsContainer.innerHTML = '';
+            feedbackMessage.innerHTML = `<span class="final-score">Your final score is ${score} out of ${totalQuestions}!</span>`;
+            playAgainButton.style.display = 'block';
+        }
+
+        // Event listener for the "Play Again" button
+        playAgainButton.addEventListener('click', startGame);
+
+        // Start the game when the page loads
+        document.addEventListener('DOMContentLoaded', startGame);
+    </script>
+</body>
+</html>
